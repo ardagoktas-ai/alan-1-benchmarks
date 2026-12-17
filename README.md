@@ -31,10 +31,27 @@ Training-test contamination: **0.0% (0/230 items)**.
 
 | Prompt | Decode tok/s (hybrid / baseline) | Speed-up | Cache MB (hybrid / baseline) | Cache reduction | Peak GPU MB (hybrid / baseline) | Prefill tok/s (hybrid / baseline) |
 |---|---|---|---|---|---|---|
-| 1024 | 64.5 / 69.8 | 0.92x | 7.5 / 18.0 | 2.40x | 840 / 847 | 46,664 / 47,680 |
-| 2048 | 69.5 / 79.8 | 0.87x | 11.5 / 34.0 | 2.96x | 889 / 901 | 48,661 / 75,205 |
-| 4096 | 69.5 / 78.0 | 0.89x | 19.5 / 66.0 | 3.38x | 985 / 1,009 | 71,664 / 71,479 |
-| 8192 | 60.2 / 80.1 | 0.75x | 35.5 / 130.0 | 3.66x | 1,179 / 1,229 | 66,670 / 59,499 |
+| 1024 | 73.2 / 83.0 | 0.88x | 7.5 / 18.0 | 2.40x | 840 / 847 | 42,725 / 38,515 |
+| 2048 | 72.1 / 82.1 | 0.88x | 11.5 / 34.0 | 2.96x | 889 / 901 | 64,796 / 74,157 |
+| 4096 | 75.0 / 90.0 | 0.83x | 19.5 / 66.0 | 3.38x | 985 / 1,009 | 69,195 / 64,374 |
+| 8192 | 71.4 / 87.4 | 0.82x | 35.5 / 130.0 | 3.66x | 1,179 / 1,229 | 59,514 / 57,844 |
+| 1024 | 73.2 / 83.0 | 416.9 / 327.0 | 5.69x / 3.94x | 1.27x | 7.5 / 18.0 | 100% / 100% |
+| 2048 | 72.1 / 82.1 | 383.3 / 246.8 | 5.32x / 3.01x | 1.55x | 11.5 / 34.0 | 100% / 100% |
+| 4096 | 75.0 / 90.0 | 331.1 / 164.9 | 4.41x / 1.83x | 2.01x | 19.5 / 66.0 | 100% / 100% |
+| 8192 | 71.4 / 87.4 | 248.8 / 101.4 | 3.48x / 1.16x | 2.45x | 35.5 / 130.0 | 100% / 100% |
+
+## Decode acceleration: CUDA-graph path (same weights; identical decoder for ALAN-1 and the Transformer)
+
+| Prompt | Eager decode tok/s (hybrid / baseline) | CUDA-graph decode tok/s (hybrid / baseline) | Graph speed-up vs eager (hybrid / baseline) | Hybrid vs Transformer (graph) | Cache MB (hybrid / baseline) | Token match vs eager (hybrid / baseline) |
+|---|---|---|---|---|---|---|
+| 1024 | 73.2 / 83.0 | 416.9 / 327.0 | 5.69x / 3.94x | 1.27x | 7.5 / 18.0 | 100% / 100% |
+| 2048 | 72.1 / 82.1 | 383.3 / 246.8 | 5.32x / 3.01x | 1.55x | 11.5 / 34.0 | 100% / 100% |
+| 4096 | 75.0 / 90.0 | 331.1 / 164.9 | 4.41x / 1.83x | 2.01x | 19.5 / 66.0 | 100% / 100% |
+| 8192 | 71.4 / 87.4 | 248.8 / 101.4 | 3.48x / 1.16x | 2.45x | 35.5 / 130.0 | 100% / 100% |
+
+Both models go through the same decoder code, precision, graph capture, warm-up and hardware (no model-specific tuning),
+and each is verified token for token against its own eager output. GPUs use this path automatically; CPUs use the eager
+path. Absolute speeds vary with GPU clocks and background load.
 
 ![Benchmark chart](alan_1_benchmark.png)
 ![Evaluation chart](alan_1_eval_chart.png)
@@ -45,7 +62,7 @@ Training-test contamination: **0.0% (0/230 items)**.
 - The Transformer baseline had a shorter pre-training budget than ALAN-1 (see the benchmark
   report); the post-training update in this release gives both models the identical data and
   step budget.
-- Decode is slower than the Transformer in this eager PyTorch implementation; the gain is memory.
+- In the eager PyTorch implementation decode is slower than the Transformer's; the CUDA-graph path above removes most of that overhead on GPUs (verified token-for-token against the eager path), and the cache advantage is unchanged.
 - The "previous" columns were re-measured on this machine (bf16, greedy) with the same items; they differ
   from the earlier RTX 4090 report by at most one item per benchmark (kernel-level numerical differences
   flip individual greedy outputs).

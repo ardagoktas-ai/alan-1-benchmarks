@@ -35,7 +35,11 @@ Hardware: NVIDIA GeForce RTX 5070 Ti. bf16, batch 1, greedy, 128 generated token
 | 8192 | 29.5 | 154.1 | 25.3 | 67.4 | 35.5 / 130.0 |
 
 Output equivalence with the baseline path: ALAN-1 100%, Transformer baseline 100% of generated tokens identical.
-Not yet shipped: production keeps its verified path until the candidate passes end-to-end quality and stability checks.
+Status: validated end to end (Experiment 003) and shipped to production for GPUs; CPUs keep the verified eager path.
+
+## Experiment 003: validation of the candidate path (gate for production)
+
+Official evaluation items (contamination 0.0% (0/230)), needle-in-a-haystack up to 8192 tokens and held-out demo tasks, greedy decoding, for both models: **640 of 640 generated sequences identical** to the baseline path, with identical scores. Robustness checks (300 repeated runs, interleaved decoders, memory stability, capacity edges, varied prompt lengths) and sampling support also passed. Result: shipped to production on GPUs; CPUs keep the verified baseline path.
 
 ![ALAN Ar-Ge experiment 001](alan_arge_chart.png)
 

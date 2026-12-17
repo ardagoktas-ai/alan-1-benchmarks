@@ -39,12 +39,25 @@ Each prompt is prefilled, then 128 tokens are generated step by step (batch 1, g
 
 | Prompt | Decode tok/s (hybrid / baseline) | Speed-up | Cache MB (hybrid / baseline) | Cache reduction | Peak GPU MB (hybrid / baseline) | Prefill tok/s (hybrid / baseline) |
 |---|---|---|---|---|---|---|
-| 1024 | 64.5 / 69.8 | 0.92x | 7.5 / 18.0 | 2.40x | 840 / 847 | 46,664 / 47,680 |
-| 2048 | 69.5 / 79.8 | 0.87x | 11.5 / 34.0 | 2.96x | 889 / 901 | 48,661 / 75,205 |
-| 4096 | 69.5 / 78.0 | 0.89x | 19.5 / 66.0 | 3.38x | 985 / 1,009 | 71,664 / 71,479 |
-| 8192 | 60.2 / 80.1 | 0.75x | 35.5 / 130.0 | 3.66x | 1,179 / 1,229 | 66,670 / 59,499 |
+| 1024 | 73.2 / 83.0 | 0.88x | 7.5 / 18.0 | 2.40x | 840 / 847 | 42,725 / 38,515 |
+| 2048 | 72.1 / 82.1 | 0.88x | 11.5 / 34.0 | 2.96x | 889 / 901 | 64,796 / 74,157 |
+| 4096 | 75.0 / 90.0 | 0.83x | 19.5 / 66.0 | 3.38x | 985 / 1,009 | 69,195 / 64,374 |
+| 8192 | 71.4 / 87.4 | 0.82x | 35.5 / 130.0 | 3.66x | 1,179 / 1,229 | 59,514 / 57,844 |
 
 At a 8192-token prompt the hybrid cache is 35.5 MB (32.5 MB KV + 3.00 MB state) versus 130.0 MB for the Transformer.
+
+## CUDA-graph decode path (GPU)
+
+The same weights decoded through the production CUDA-graph decoder (all per-token state in pre-allocated buffers, one graph replay per token; batch 1, greedy, bfloat16, median of 5 runs). Fairness: ALAN-1 and the Transformer baseline run through the identical decoder code, precision, graph capture, warm-up and hardware, with no model-specific tuning, and both are checked token for token against their own eager output. On CPUs (for example the live demo Space) the eager path above is used automatically.
+
+| Prompt | Eager decode tok/s (hybrid / baseline) | CUDA-graph decode tok/s (hybrid / baseline) | Graph speed-up vs eager (hybrid / baseline) | Hybrid vs Transformer (graph) | Cache MB (hybrid / baseline) | Token match vs eager (hybrid / baseline) |
+|---|---|---|---|---|---|---|
+| 1024 | 73.2 / 83.0 | 416.9 / 327.0 | 5.69x / 3.94x | 1.27x | 7.5 / 18.0 | 100% / 100% |
+| 2048 | 72.1 / 82.1 | 383.3 / 246.8 | 5.32x / 3.01x | 1.55x | 11.5 / 34.0 | 100% / 100% |
+| 4096 | 75.0 / 90.0 | 331.1 / 164.9 | 4.41x / 1.83x | 2.01x | 19.5 / 66.0 | 100% / 100% |
+| 8192 | 71.4 / 87.4 | 248.8 / 101.4 | 3.48x / 1.16x | 2.45x | 35.5 / 130.0 | 100% / 100% |
+
+At 8192 tokens ALAN-1 decodes 248.8 tok/s versus 101.4 tok/s for the Transformer on this path (2.45x) while keeping the cache at 35.5 MB versus 130.0 MB. Absolute speeds vary with GPU clocks and background load (an earlier lab run on a busier machine measured 154.1 vs 67.4 tok/s, 2.29x, at 8192 tokens; the ordering and the widening gap with context length were the same).
 
 Notes: prompts are random token ids (speed and memory are content-independent); contexts above the trained length use NTK-scaled RoPE for both models, and no quality evaluation is made at those lengths. Cache MB is the exact size of the pre-allocated buffers; peak GPU MB also includes weights and activations.
 
