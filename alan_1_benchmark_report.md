@@ -52,4 +52,4 @@ Hardware: NVIDIA GeForce RTX 5070 Ti.
 
 ![Benchmark chart](alan_1_benchmark.png)
 
-© ALAN
+© ALAN AI, PBC

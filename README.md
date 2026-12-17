@@ -65,4 +65,4 @@ Training-test contamination: **0.0% (0/230 items)**.
 
 A protected live demo is available to investors and reviewers on request (access code required).
 
-(c) ALAN - owner: ardagoktas-ai
+© ALAN AI, PBC

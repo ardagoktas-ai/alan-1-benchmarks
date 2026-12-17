@@ -59,4 +59,4 @@ Notes: greedy decoding (repetition penalty 1.0), chat-formatted prompts (`User: 
 
 ![ALAN-1 evaluation chart](alan_1_eval_chart.png)
 
-© ALAN
+© ALAN AI, PBC
