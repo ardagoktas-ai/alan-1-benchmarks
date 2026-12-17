@@ -6,41 +6,42 @@ Evaluation seed: `20261214` (all parameterized items are regenerated from this s
 
 | Model | Parameters | Layer pattern |
 |---|---|---|
-| ALAN-1 (current) | 370.51M | `LLLALLLALLLALLLA` |
-| ALAN-1 (pre-distill) | 370.51M | `LLLALLLALLLALLLA` |
-| Transformer baseline | 370.31M | `AAAAAAAAAAAAAAAA` |
+| ALAN-1 (previous) | 370.51M | `LLLALLLALLLALLLA` |
+| ALAN-1 (updated) | 370.51M | `LLLALLLALLLALLLA` |
+| Transformer baseline (previous) | 370.31M | `AAAAAAAAAAAAAAAA` |
+| Transformer baseline (updated) | 370.31M | `AAAAAAAAAAAAAAAA` |
 
 ## Benchmark scores
 
-| Benchmark | ALAN-1 (current) | ALAN-1 (pre-distill) | Transformer baseline |
-|---|---|---|---|
-| GSM8K-style math (exact accuracy %) | 2.0 | 0.0 | 0.0 |
-| HumanEval-style Python (pass@1 %) | 0.0 | 0.0 | 0.0 |
-| CFQ-style compositional reasoning (%) | 6.7 | 0.0 | 3.3 |
-| CFG / JSON compliance (%) | 0.0 | 0.0 | 0.0 |
-| Multiple-choice log-likelihood (acc_norm %) | 46.7 | 41.7 | 43.3 |
-| Needle-in-a-Haystack (mean %) | 0.0 | 0.0 | 0.0 |
+| Benchmark | ALAN-1 (previous) | ALAN-1 (updated) | Transformer baseline (previous) | Transformer baseline (updated) |
+|---|---|---|---|---|
+| GSM8K-style math (exact accuracy %) | 0.0 | 2.0 | 0.0 | 2.0 |
+| HumanEval-style Python (pass@1 %) | 0.0 | 0.0 | 0.0 | 0.0 |
+| CFQ-style compositional reasoning (%) | 3.3 | 3.3 | 6.7 | 3.3 |
+| CFG / JSON compliance (%) | 0.0 | 3.3 | 0.0 | 0.0 |
+| Multiple-choice log-likelihood (acc_norm %) | 46.7 | 46.7 | 43.3 | 40.0 |
+| Needle-in-a-Haystack (mean %) | 0.0 | 0.0 | 0.0 | 0.0 |
 
 ### Multiple-choice breakdown
 
-| Category | ALAN-1 (current) | ALAN-1 (pre-distill) | Transformer baseline |
-|---|---|---|---|
-| science | 70.0 | 65.0 | 60.0 |
-| logic | 25.0 | 15.0 | 25.0 |
-| commonsense | 45.0 | 45.0 | 45.0 |
+| Category | ALAN-1 (previous) | ALAN-1 (updated) | Transformer baseline (previous) | Transformer baseline (updated) |
+|---|---|---|---|---|
+| science | 70.0 | 70.0 | 60.0 | 55.0 |
+| logic | 25.0 | 30.0 | 25.0 | 30.0 |
+| commonsense | 45.0 | 40.0 | 45.0 | 35.0 |
 
 ### Needle-in-a-Haystack by context length
 
-| Context | ALAN-1 (current) acc % / peak VRAM MB | ALAN-1 (pre-distill) acc % / peak VRAM MB | Transformer baseline acc % / peak VRAM MB |
-|---|---|---|---|
-| 1024 | 0 / 821 | 0 / 821 | 0 / 817 |
-| 2048 | 0 / 876 | 0 / 875 | 0 / 872 |
-| 4096 | 0 / 985 | 0 / 984 | 0 / 983 |
-| 8192 | 0 / 1,203 | 0 / 1,202 | 0 / 1,202 |
+| Context | ALAN-1 (previous) acc % / peak VRAM MB | ALAN-1 (updated) acc % / peak VRAM MB | Transformer baseline (previous) acc % / peak VRAM MB | Transformer baseline (updated) acc % / peak VRAM MB |
+|---|---|---|---|---|
+| 1024 | 0 / 845 | 0 / 845 | 0 / 841 | 0 / 841 |
+| 2048 | 0 / 900 | 0 / 900 | 0 / 897 | 0 / 897 |
+| 4096 | 0 / 1,009 | 0 / 1,009 | 0 / 1,007 | 0 / 1,007 |
+| 8192 | 0 / 1,227 | 0 / 1,227 | 0 / 1,227 | 0 / 1,227 |
 
 ## Contamination check
 
-Method: word-level 8-gram overlap of every evaluation prompt against all records of `data/alan_distill_10k.jsonl` (items shorter than 8 words: whole-text containment).
+Method: word-level 8-gram overlap of every evaluation prompt against all records of `data/alan_all_post_training_union.jsonl` (items shorter than 8 words: whole-text containment).
 
 | Benchmark | Candidates generated | Overlapping (discarded) | Final items |
 |---|---|---|---|
