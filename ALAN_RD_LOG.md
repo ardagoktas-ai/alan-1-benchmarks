@@ -1,4 +1,4 @@
-# ALAN Ar-Ge: research progress log
+# ALAN R&D: research progress log
 
 Public summary of **ALAN**'s internal R&D lab. Production **ALAN-1 by ALAN** is unchanged. Experiments run on a ~15M-parameter
 micro model so ideas can be benchmarked in minutes; results are indicative and must be re-validated at production scale.
@@ -41,7 +41,7 @@ Status: validated end to end (Experiment 003) and shipped to production for GPUs
 
 Official evaluation items (contamination 0.0% (0/230)), needle-in-a-haystack up to 8192 tokens and held-out demo tasks, greedy decoding, for both models: **640 of 640 generated sequences identical** to the baseline path, with identical scores. Robustness checks (300 repeated runs, interleaved decoders, memory stability, capacity edges, varied prompt lengths) and sampling support also passed. Result: shipped to production on GPUs; CPUs keep the verified baseline path.
 
-![ALAN Ar-Ge experiment 001](alan_arge_chart.png)
+![ALAN R&D experiment 001](alan_rd_chart.png)
 
 Longer-context loss: no measurable difference at this scale, so that part of the experiment is inconclusive (the micro model is too lightly trained for its loss to depend on context length).
 Caveats: single seed and short training for Experiment 001; Experiment 002 is a read-only lab measurement on production-size weights and is not shipped.
