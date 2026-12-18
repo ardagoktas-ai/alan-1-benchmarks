@@ -1,6 +1,6 @@
 # ALAN R&D: research progress log
 
-Public summary of **ALAN**'s internal R&D lab. Production **ALAN-1 by ALAN** is unchanged. Experiments run on a ~15M-parameter
+Public summary of **ALAN**'s internal R&D lab. Production **ALAN-1 by ALAN AI** is unchanged. Experiments run on a ~15M-parameter
 micro model so ideas can be benchmarked in minutes; results are indicative and must be re-validated at production scale.
 No code, formulas or weights are published here.
 

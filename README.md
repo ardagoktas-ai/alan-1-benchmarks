@@ -2,7 +2,7 @@
 
 > Public benchmark showcase. **No weights and no training code are published here.**
 
-ALAN-1 by ALAN replaces three of every four attention layers with a gated linear-state mixer
+ALAN-1 by ALAN AI replaces three of every four attention layers with a gated linear-state mixer
 (`LLLALLLALLLALLLA`, 370.51M parameters) and keeps grouped-query attention in the fourth.
 It is compared against an all-attention Transformer with a near-identical budget (370.31M).
 Both models receive the same post-training data and step budget, the same evaluation prompts,
